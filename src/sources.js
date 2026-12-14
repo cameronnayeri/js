@@ -86,7 +86,8 @@ const ats = {
       const l = j.location || {};
       return {
         title: j.name, company: c.name, url: `https://jobs.smartrecruiters.com/${enc(token)}/${j.id}`, src: 'smartrecruiters',
-        locs: uniq([[l.city, l.region, l.country].filter(Boolean).join(', ')]), remote: l.remote === true ? true : null,
+        // country comes as a lowercase code ("pl"); write it in capitals so a remote job in Poland is not read as open to the US
+        locs: uniq([[l.city, l.region, String(l.country || '').toUpperCase()].filter(Boolean).join(', ')]), remote: l.remote === true && /^us$/i.test(l.country || 'us') ? true : null,
         employment: employment(j.typeOfEmployment && j.typeOfEmployment.label), posted: iso(j.releasedDate), text: '', tags: uniq([j.department && j.department.label])
       };
     });
@@ -97,6 +98,8 @@ const ats = {
 // Looks for link and heading text that reads like a design job title. Results are a lead to verify, not a feed.
 // A job title names a person's role. Service lists and section headings ("Motion Graphics & Film") do not.
 const PERSON = /\b(designers?|directors?|artists?|animators?|illustrators?|technologists?|producers?|strategists?|interns?|internship|leads?|editors?|managers?|videographers?|fellows?|apprentices?|retouchers?|iconographers?|generalists?|coordinators?)\b/i;
+// Events and programmes that happen to name a role ("Designer Swap Meet").
+const NOT_A_JOB = /\b(meet|meetup|show|talks?|events?|workshops?|awards?|conference|podcast|webinar|panel|night|week|series|program(me)?|spotlight|interview)\b/i;
 const NAV_JUNK = /^(design|designers?|our (work|team|designers)|about|contact|services|careers|jobs|work|home|menu|team|people|studio|news|blog|capabilities|what we do|graphic design|brand design|motion design|web design|packaging design|digital design|experience design|product design)$/i;
 function scanCareersPage(c, pageUrl, html) {
   const found = new Map();
@@ -105,7 +108,7 @@ function scanCareersPage(c, pageUrl, html) {
     t = t.replace(/^\d{1,2}[.)]?\s+/, '').replace(/\s*(apply( now)?|learn more|view( (job|role|position))?|read more)\s*$/i, '').replace(/^\s*(we'?re hiring( an?)?:?|now hiring:?|open (role|position):?|hiring:?)\s*/i, '').trim();
     if (t.length < 6 || t.length > 80 || NAV_JUNK.test(t)) return;
     if (t.split(' ').length > 9 || /[.!?]$/.test(t)) return; // a sentence, not a title
-    if (!PERSON.test(t) || !S.roleFamily(t)) return;
+    if (!PERSON.test(t) || NOT_A_JOB.test(t) || !S.roleFamily(t)) return;
     const key = t.toLowerCase();
     let url = pageUrl;
     if (href && !/^(#|mailto:|tel:|javascript:)/i.test(href)) { try { url = new URL(decodeEntities(href), pageUrl).href; } catch (e) {} }

@@ -108,7 +108,7 @@ test('rules fixed after the first live run', () => {
   assert.equal(S.roleFamily('Technical Operations Specialist - Animation Production'), null);
   assert.equal(S.roleFamily('Senior Animator - Unannounced Game'), 'motion');
   assert.equal(S.roleFamily('2D Animation Lead'), 'motion');
-  const html = '<main><a href="/show">The Art Direction Show</a><h3>Motion Graphics &amp; Film</h3><li>Keen interest in brand identity, logo design, and typography</li><a href="/j/1">01 Freelance Designer</a><a href="/j/2">Senior Designer Remote, US only</a><a href="/j/3">Brand Designer Saigon Full-time</a></main>';
+  const html = '<main><a href="/meet">Designer Swap Meet</a><a href="/show">The Art Direction Show</a><h3>Motion Graphics &amp; Film</h3><li>Keen interest in brand identity, logo design, and typography</li><a href="/j/1">01 Freelance Designer</a><a href="/j/2">Senior Designer Remote, US only</a><a href="/j/3">Brand Designer Saigon Full-time</a></main>';
   const got = scanCareersPage({ name: 'X', loc: 'Charleston, SC' }, 'https://x.example/careers', html);
   assert.deepEqual(got.map(j => j.title), ['Freelance Designer', 'Senior Designer Remote, US only', 'Brand Designer Saigon Full-time']);
   assert.equal(S.locationTier(got[1].locs, got[1].remote).tier, 'remote');

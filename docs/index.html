@@ -246,6 +246,11 @@ function whereText(j) {
   return locs.length ? locs.slice(0, 2).join(' / ') + (locs.length > 2 ? ' +' + (locs.length - 2) : '') : 'Not listed';
 }
 const mark = id => marks[id] || {};
+// Companies hidden as a whole: every job from them, now and in later runs, goes to Hidden.
+let muted = store.get('jf.muted', {});
+const coKey = name => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const isMuted = name => !!muted[coKey(name)];
+function setMuted(name, on) { const k = coKey(name); if (!k) return; if (on) muted[k] = name; else delete muted[k]; store.set('jf.muted', muted); }
 function setMark(j, patch) {
   const m = Object.assign({ title: j.title, company: j.company, url: j.url }, marks[j.id], patch, { at: new Date().toISOString() });
   if (!m.st && !m.star) delete marks[j.id]; else marks[j.id] = m;
@@ -253,7 +258,7 @@ function setMark(j, patch) {
 }
 
 // ---------- filtering ----------
-function bucket(j) { const m = mark(j.id); return m.st === 'applied' ? 'applied' : m.st === 'hidden' ? 'hidden' : 'open'; }
+function bucket(j) { const m = mark(j.id); return m.st === 'applied' ? 'applied' : m.st === 'hidden' || isMuted(j.company) ? 'hidden' : 'open'; }
 function inShow(j) { return ui.show === 'starred' ? !!mark(j.id).star && bucket(j) !== 'hidden' : bucket(j) === ui.show; }
 function pass(j) {
   if (!inShow(j)) return false;
@@ -308,6 +313,7 @@ function renderFilters() {
     ${chipGroup('Level', 'levels', Object.keys(LEVEL_NAME).map(k => [k, LEVEL_NAME[k], '', j => j.f.level === k]), true)}
     ${chipGroup('Terms', 'terms', Object.keys(TERM_NAME).map(k => [k, TERM_NAME[k], '', j => (j.employment || 'other') === k]), true)}
     ${chipGroup('Found through', 'from', [['list', 'My company list', '', j => j.fromMaster], ['search', 'Broad search', '', j => !j.fromMaster]], true)}
+    ${Object.keys(muted).length ? `<div><h2>Hidden companies</h2><div class="chips">${Object.keys(muted).sort().map(k => `<button class="chip" data-unmute="${esc(muted[k])}" title="Show ${esc(muted[k])} again">${esc(muted[k])}<span class="n">&#215;</span></button>`).join('')}</div></div>` : ''}
     <label class="tog"><input type="checkbox" id="onlynew" ${ui.onlyNew ? 'checked' : ''}>Only new since my last visit</label>
     <div><h2>Pay floor</h2>
       <label class="field"><span>$</span><input id="floor" inputmode="decimal" placeholder="your hourly rate" value="${esc(ui.floor)}" aria-label="Pay floor in dollars per hour"><span>/hr</span></label>
@@ -371,13 +377,14 @@ function renderDetail() {
       <button class="ctl" data-act="applied" aria-pressed="${m.st === 'applied'}">${m.st === 'applied' ? 'Applied' : 'Mark applied'}</button>
       <button class="ctl" data-act="star" aria-pressed="${!!m.star}">${m.star ? 'Starred' : 'Star'}</button>
       <button class="ctl" data-act="hidden" aria-pressed="${m.st === 'hidden'}">${m.st === 'hidden' ? 'Hidden' : 'Hide'}</button>
+      <button class="ctl" data-mute="${esc(j.company)}" aria-pressed="${isMuted(j.company)}">${isMuted(j.company) ? 'Company hidden' : 'Hide all from ' + esc(j.company.length > 22 ? j.company.slice(0, 20) + '...' : j.company)}</button>
     </div>
     <dl class="facts">${facts.filter(f => f[1]).map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
     <h2>Why it ranks here</h2>
     <ul class="why">${j._why.map(r => `<li><span class="p num${r.pts < 0 ? ' neg' : ''}">${r.pts > 0 ? '+' : ''}${r.pts}</span><span>${esc(r.why)}</span></li>`).join('')}</ul>
     ${j.src === 'pagescan' ? '<p class="note">Found by reading the careers page for job titles. Open it to confirm this is a current opening.</p>' : ''}
     ${j.snippet ? `<h2>From the posting</h2><p class="desc">${esc(j.snippet)}</p>` : ''}
-    <p class="keys"><kbd>j</kbd><kbd>k</kbd>move <kbd>o</kbd>open <kbd>a</kbd>applied <kbd>s</kbd>star <kbd>x</kbd>hide</p>`;
+    <p class="keys"><kbd>j</kbd><kbd>k</kbd>move <kbd>o</kbd>open <kbd>a</kbd>applied <kbd>s</kbd>star <kbd>x</kbd>hide <kbd>h</kbd>hide company</p>`;
 }
 
 // ---------- other pages ----------
@@ -391,11 +398,11 @@ function renderPage() {
     el.innerHTML = `<h1>${D.companies.length} companies on your list</h1>
       <p class="lede">Each run checks every one of these. Edit companies.json to add or drop any. A feed is the company's own job system. A page scan reads the careers page for titles, so treat those as leads to confirm.</p>
       <div class="toolbar">${[['all', 'All', D.companies.length], ['open', 'With design jobs now', D.companies.filter(c => c.design > 0).length], ['feed', 'Job feed', n('feed')], ['scan', 'Page scan', n('scan')], ['manual', 'Check by hand', n('manual')], ['error', 'Could not reach', n('error')]].map(([k, t, c]) => `<button class="chip" data-cf="${k}" aria-pressed="${f === k}">${t}<span class="n num">${c}</span></button>`).join('')}</div>
-      <table><thead><tr><th>Company</th><th class="hide-s">Type</th><th class="hide-s">Based in</th><th>How it is checked</th><th class="r">Design jobs</th><th>Careers</th></tr></thead><tbody>
-      ${rows.map(c => { const [cls, text] = label(c); return `<tr><td><a href="${href(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a></td><td class="hide-s">${esc(c.type)}</td><td class="hide-s">${esc(c.loc)}</td><td><span class="st ${cls}" title="${esc(c.note)}"><i></i>${esc(text)}</span></td><td class="r num">${c.design ? `<button data-co="${esc(c.name)}" style="border-bottom:1px solid var(--line)">${c.design}</button>` : '<span style="color:var(--faint)">0</span>'}</td><td>${c.careersUrl ? `<a href="${href(c.careersUrl)}" target="_blank" rel="noopener">Open</a>` : ''}</td></tr>`; }).join('')}
+      <table><thead><tr><th>Company</th><th class="hide-s">Type</th><th class="hide-s">Based in</th><th>How it is checked</th><th class="r">Design jobs</th><th>Careers</th><th></th></tr></thead><tbody>
+      ${rows.map(c => { const [cls, text] = label(c); return `<tr><td><a href="${href(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a></td><td class="hide-s">${esc(c.type)}</td><td class="hide-s">${esc(c.loc)}</td><td><span class="st ${cls}" title="${esc(c.note)}"><i></i>${esc(text)}</span></td><td class="r num">${c.design ? `<button data-co="${esc(c.name)}" style="border-bottom:1px solid var(--line)">${c.design}</button>` : '<span style="color:var(--faint)">0</span>'}</td><td>${c.careersUrl ? `<a href="${href(c.careersUrl)}" target="_blank" rel="noopener">Open</a>` : ''}</td><td><button class="chip" data-mute="${esc(c.name)}" aria-pressed="${isMuted(c.name)}">${isMuted(c.name) ? 'Hidden' : 'Hide'}</button></td></tr>`; }).join('')}
       </tbody></table>
       ${D.discovered.length ? `<h1 style="margin-top:34px">${D.discovered.length} more companies turned up in the broad search</h1><p class="lede">They are hiring designers now and are not on your list. Add the ones you like to companies.json and their own careers pages get checked directly.</p>
-      <table><thead><tr><th>Company</th><th>Example role</th><th class="r">Design jobs</th></tr></thead><tbody>${D.discovered.map(d => `<tr><td>${esc(d.name)}</td><td><a href="${href(d.url)}" target="_blank" rel="noopener">${esc(d.example)}</a></td><td class="r num"><button data-co="${esc(d.name)}" style="border-bottom:1px solid var(--line)">${d.count}</button></td></tr>`).join('')}</tbody></table>` : ''}`;
+      <table><thead><tr><th>Company</th><th>Example role</th><th class="r">Design jobs</th><th></th></tr></thead><tbody>${D.discovered.map(d => `<tr><td>${esc(d.name)}</td><td><a href="${href(d.url)}" target="_blank" rel="noopener">${esc(d.example)}</a></td><td class="r num"><button data-co="${esc(d.name)}" style="border-bottom:1px solid var(--line)">${d.count}</button></td><td><button class="chip" data-mute="${esc(d.name)}" aria-pressed="${isMuted(d.name)}">${isMuted(d.name) ? 'Hidden' : 'Hide'}</button></td></tr>`).join('')}</tbody></table>` : ''}`;
   } else if (ui.view === 'sources') {
     el.innerHTML = `<h1>Where the jobs came from</h1><p class="lede">Read is every posting a source returned. Kept is what passed the design filter. A failed source keeps its earlier jobs on the list for 30 days, so one bad run does not wipe anything.</p>
       <table><thead><tr><th>Source</th><th>Last run</th><th class="r">Read</th><th class="r">Kept</th><th>Notes</th></tr></thead><tbody>
@@ -412,6 +419,17 @@ function renderPage() {
 function render() { renderBar(); if (ui.view === 'jobs') { renderFilters(); renderList(); } else renderPage(); }
 
 // ---------- actions ----------
+function muteCompany(name, on) {
+  setMuted(name, on === undefined ? !isMuted(name) : on);
+  if (ui.view !== 'jobs') { renderPage(); return; }
+  const sel = D.jobs.find(x => x.id === selected);
+  if (sel && bucket(sel) !== ui.show && ui.show !== 'starred') { // the selected job just left this list: move to the next one that stays
+    const i = current.findIndex(x => x.id === selected);
+    const next = current.slice(i + 1).find(x => bucket(x) === ui.show) || current.slice(0, i).reverse().find(x => bucket(x) === ui.show);
+    selected = next ? next.id : null;
+  }
+  renderBar(); renderFilters(); renderList();
+}
 function act(id, what) {
   const j = D.jobs.find(x => x.id === id); if (!j) return;
   const m = mark(id);
@@ -440,13 +458,15 @@ document.addEventListener('click', e => {
   if (t.dataset.sort) { ui.sort = t.dataset.sort; saveUi(); renderList(); return; }
   if (t.dataset.cf) { ui.cf = t.dataset.cf; renderPage(); return; }
   if (t.dataset.co) { ui.view = 'jobs'; ui.q = t.dataset.co; ui.show = 'open'; ui.fams = []; ui.levels = []; ui.terms = []; ui.from = []; ui.onlyNew = false; ui.tiers = JS.TIERS.slice(); saveUi(); render(); return; }
+  if (t.dataset.mute) { muteCompany(t.dataset.mute); return; }
+  if (t.dataset.unmute) { muteCompany(t.dataset.unmute, false); return; }
   if (t.dataset.act) { const row = t.closest('.row'); act(row ? row.dataset.id : selected, t.dataset.act); e.stopPropagation(); return; }
   if (t.id === 'more') { limit += 300; renderList(); return; }
   if (t.id === 'filt') { $('filters').classList.toggle('open'); return; }
   if (t.id === 'back') { $('detail').classList.remove('open'); return; }
   if (t.id === 'exp') {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ marks, floor: ui.floor }, null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ marks, muted, floor: ui.floor }, null, 1)], { type: 'application/json' }));
     a.download = 'job-finder-marks.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
   }
   if (t.id === 'imp') { $('impf').click(); return; }
@@ -461,6 +481,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'impf' && e.target.files[0]) {
     e.target.files[0].text().then(txt => {
       const d = JSON.parse(txt);
+      if (d && d.muted && typeof d.muted === 'object') { muted = Object.assign({}, muted, d.muted); store.set('jf.muted', muted); }
       if (d && d.marks && typeof d.marks === 'object') { marks = Object.assign({}, marks, d.marks); store.set('jf.marks', marks); if (d.floor && !ui.floor) { ui.floor = String(d.floor); saveUi(); rescore(); } render(); }
     }).catch(() => {});
   }
@@ -477,6 +498,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'a') act(selected, 'applied');
   else if (k === 's') act(selected, 'star');
   else if (k === 'x') act(selected, 'hidden');
+  else if (k === 'h') { const j = D.jobs.find(x => x.id === selected); if (j) muteCompany(j.company); }
   else if (e.key === '/') { const q = $('q'); if (q) { q.focus(); e.preventDefault(); } }
   else if (e.key === 'Escape') $('detail').classList.remove('open');
 });
