@@ -22,6 +22,21 @@ async function main() {
   const companies = read(process.env.JOBFINDER_COMPANIES || path.join(ROOT, 'companies.json'), []);
   const statePath = path.join(OUT, 'data', 'state.json');
   const state = read(statePath, { firstRun: null, jobs: {}, resolved: {} });
+  const ratings = (read(path.join(ROOT, 'interests.json'), {}).ratings) || {};
+  // Older entries carry loose tags instead of industry slugs. Translate them.
+  const TAG_IND = { games: 'video-game-studios-and-publishers', music: 'music-streaming-and-music-tech', electronics: 'consumer-electronics', sneakers: 'sneakers-and-footwear', cars: 'car-makers', furniture: 'high-end-furniture', anime: 'anime-and-manga', cards: 'trading-cards-and-collectibles', japan: 'japanese-companies-and-brands', art: 'art-museums' };
+  const TYPE_IND = { studio: 'brand-identity-studios', agency: 'advertising-agencies', motion: 'motion-design-studios', experiential: 'museum-and-exhibition-design-firms', type: 'type-foundries' };
+  const pretty = slug => { const t = String(slug).replace(/-/g, ' ').replace(/\bchildren s\b/, "children's"); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function bestIndustry(c) {
+    let inds = Array.isArray(c.ind) && c.ind.length ? c.ind.slice() : [];
+    if (!inds.length) {
+      for (const t of c.tags || []) { if (t === 'packaging') inds.push(c.type === 'inhouse' ? 'packaged-food-and-snacks' : 'packaging-design-studios'); else if (TAG_IND[t]) inds.push(TAG_IND[t]); }
+      if (!inds.length && TYPE_IND[c.type]) inds.push(TYPE_IND[c.type]);
+    }
+    let best = null;
+    for (const k of inds) if (ratings[k] && (!best || ratings[k] > best.n)) best = { n: ratings[k], label: pretty(k) };
+    return best;
+  }
   const now = Date.now(), nowIso = new Date(now).toISOString();
   http.setUserAgent(cfg.userAgent);
   const excluded = (cfg.excludeCompanies || []).map(norm).filter(Boolean);
@@ -71,7 +86,8 @@ async function main() {
           row.note = res.error || 'No careers page found. Check the site by hand.';
         }
         row.total = jobs.length;
-        for (const j of jobs) { j.fromMaster = true; j.companyUrl = c.url; j.companyType = c.type; j.companyTags = c.tags; raw.push(j); }
+        const best = bestIndustry(c);
+        for (const j of jobs) { j.fromMaster = true; j.companyUrl = c.url; j.companyType = c.type; j.companyTags = c.tags; if (best) { j.companyRating = best.n; j.companyIndustry = best.label; } raw.push(j); }
       } catch (e) { row.status = 'error'; row.note = e.message; }
     });
     const by = s => companyRows.filter(r => r.status === s).length;
@@ -97,7 +113,7 @@ async function main() {
     if (!j.title || !j.company || !j.url || isExcluded(j.company)) continue;
     if (!j.fromMaster) {
       const m = masterByName.get(norm(j.company));
-      if (m) { j.fromMaster = true; j.companyUrl = m.url; j.companyType = m.type; j.companyTags = m.tags; }
+      if (m) { j.fromMaster = true; j.companyUrl = m.url; j.companyType = m.type; j.companyTags = m.tags; const best = bestIndustry(m); if (best) { j.companyRating = best.n; j.companyIndustry = best.label; } }
       if (j.posted && now - Date.parse(j.posted) > (cfg.maxAgeDays || 60) * DAY) continue;
     }
     const f = S.extract(j, j.text);
@@ -121,6 +137,7 @@ async function main() {
     keep.snippet = keep.snippet || other.snippet; keep.fromMaster = keep.fromMaster || other.fromMaster;
     keep.employment = keep.employment || other.employment;
     keep.f.interests = [...new Set([...keep.f.interests, ...other.f.interests])];
+    keep.f.rating = keep.f.rating || other.f.rating;
     merged.set(id, keep);
   }
 

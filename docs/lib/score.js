@@ -61,7 +61,7 @@
     if (/\b(vp|vice president|head of|chief|principal|executive|group)\b/.test(t)) return 'director';
     if (/\bdirector\b/.test(t) && !/\bart director\b/.test(t)) return assoc ? 'senior' : 'director';
     if (/\b(senior|sr|lead|staff|manager|supervisor|iii|iv)\b/.test(t)) return 'senior';
-    if (assoc && /\bart director\b/.test(t)) return 'mid';
+    if (/\bart director\b/.test(t)) return assoc || /\b(junior|jr)\b/.test(t) ? 'mid' : 'senior';
     if (/\b(junior|jr|entry[- ]level|assistant|associate|i)\b/.test(t)) return 'junior';
     return 'mid';
   }
@@ -167,18 +167,25 @@
   }
 
   // ---------- interests ----------
+  // Subjects rated 9 or 10 on the questionnaire (plus a few 8s), spotted by keyword in postings from the broad search.
   const INTERESTS = {
-    games: /\b(video ?games?|gaming|game studio|esports?|playstation|xbox|nintendo)\b/gi,
-    music: /\b(music|musicians?|record label|synthesi[sz]ers?|synths?)\b/gi,
+    games: /\b(video ?games?|gaming|game studio|esports?|playstation|xbox|nintendo|board games?|tabletop)\b/gi,
+    music: /\b(music|musicians?|record label|synthesi[sz]ers?|synths?|guitars?|instruments)\b/gi,
     art: /\b(museums?|galler(y|ies)|contemporary art|fine art)\b/gi,
     packaging: /\bpackaging\b/gi,
     japan: /\b(japan|japanese|tokyo)\b/gi,
     cars: /\b(automotive|motorsports?|cars?|racing)\b/gi,
     furniture: /\bfurniture\b/gi,
     anime: /\b(anime|manga)\b/gi,
-    electronics: /\b(consumer electronics|electronics|headphones|speakers)\b/gi,
+    electronics: /\b(consumer electronics|electronics|headphones|speakers|cameras?|3d print(ing|ers?))\b/gi,
     sneakers: /\b(sneakers?|footwear)\b/gi,
-    cards: /\b(trading cards?|collectibles?|tcg)\b/gi
+    cards: /\b(trading cards?|collectibles?|tcg|toys?)\b/gi,
+    fashion: /\b(streetwear|fashion|apparel|eyewear|sunglasses)\b/gi,
+    beauty: /\b(fragrances?|perfume|skincare|beauty|cosmetics|jewell?ery|watches)\b/gi,
+    outdoors: /\b(fishing|fly fishing|outdoor gear|camping|skate(board(ing)?)?|surf(ing)?|snowboard(ing)?|ski(ing)?)\b/gi,
+    drinks: /\b(craft beer|brewery|brewing|coffee|roasters?|wine|spirits|distillery|beverages?)\b/gi,
+    food: /\b(snacks?|food brand|cpg|restaurants?|bakery|ice cream|cookware|kitchen)\b/gi,
+    space: /\b(spaceflight|space exploration|aerospace startup|rockets?|satellites?)\b/gi
   };
   const FIELDS = {
     identity: /\b(identity|identities|brand systems?|rebrands?|logos?)\b/i,
@@ -209,7 +216,8 @@
     const fields = [];
     for (const k in FIELDS) if (FIELDS[k].test(head + ' ' + text)) fields.push(k);
     const studio = !!STUDIO_TYPES[job.companyType] || STUDIO_RE.test(text);
-    return { family, level: level(job.title), tier: loc.tier, remoteElsewhere: loc.remoteElsewhere, pay: pay || null, interests, fields, studio };
+    const rating = job.companyRating >= 1 ? { n: job.companyRating, label: job.companyIndustry || '' } : null;
+    return { family, level: level(job.title), tier: loc.tier, remoteElsewhere: loc.remoteElsewhere, pay: pay || null, interests, fields, studio, rating };
   }
 
   // ---------- score ----------
@@ -222,8 +230,10 @@
     add(fam ? fam.w : 0, (fam ? fam.label : 'Design') + ' role');
     add(TIER_PTS[f.tier], f.remoteElsewhere ? 'Remote, but not open to the US' : TIER_LABEL[f.tier]);
 
-    const ipts = Math.min(18, f.interests.length * 6);
-    add(ipts, 'Subject you care about: ' + f.interests.join(', '));
+    // A company on your list with a rated industry uses your rating. Anything else falls back to subject keywords.
+    let ipts = 0;
+    if (f.rating) { ipts = (f.rating.n - 5) * 3; add(ipts, 'You rated ' + (f.rating.label || 'this industry') + ' ' + f.rating.n + ' out of 10'); }
+    else { ipts = Math.min(18, f.interests.length * 6); add(ipts, 'Subject you care about: ' + f.interests.join(', ')); }
     add(Math.min(9, f.fields.length * 3), 'Mentions ' + f.fields.join(', '));
     add(f.studio ? 8 : 0, 'Studio or agency');
     add(job.fromMaster ? 6 : 0, 'On your company list');

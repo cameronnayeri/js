@@ -216,11 +216,13 @@ const TERM_NAME = { 'full-time': 'Full time', contract: 'Contract', 'part-time':
 const SRC_NAME = { greenhouse: 'Greenhouse board', lever: 'Lever board', ashby: 'Ashby board', workable: 'Workable board', recruitee: 'Recruitee board', smartrecruiters: 'SmartRecruiters board', pagescan: 'Careers page scan' };
 
 let marks = store.get('jf.marks', {});
-let ui = Object.assign({ view: 'jobs', show: 'open', tiers: ['remote', 'boston', 'region', 'unknown'], fams: [], levels: [], terms: [], from: [], onlyNew: false, q: '', sort: 'fit', floor: '' }, store.get('jf.ui', {}));
+// Director level roles are off by default. Switch them on under Level.
+const prior = store.get('jf.ui', null);
+let ui = Object.assign({ view: 'jobs', show: 'open', tiers: ['remote', 'boston', 'region', 'unknown'], fams: [], levels: ['mid', 'junior', 'senior', 'intern'], terms: [], from: [], onlyNew: false, q: '', sort: 'fit', floor: '' }, store.get('jf.ui2', prior ? { floor: prior.floor || '' } : {}));
 const prevVisit = store.get('jf.visit', 0);
 store.set('jf.visit', NOW);
 let selected = null, limit = 300, seen = new Set(store.get('jf.seen', []));
-const saveUi = () => store.set('jf.ui', ui);
+const saveUi = () => store.set('jf.ui2', ui);
 
 function isNew(j) {
   const t = Date.parse(j.firstSeen || '') || 0;

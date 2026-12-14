@@ -102,7 +102,8 @@ test('rules fixed after the first live run', () => {
   const { scanCareersPage } = require('../src/sources');
   assert.equal(S.level('Director, Visual Design'), 'director');
   assert.equal(S.level('Associate Director, Creative (Visual Design)'), 'senior');
-  assert.equal(S.level('Art Director'), 'mid');
+  assert.equal(S.level('Art Director'), 'senior');
+  assert.equal(S.level('Creative Director'), 'director');
   assert.equal(S.level('Associate Art Director'), 'mid');
   assert.equal(S.roleFamily('Technical Operations Specialist - Animation Production'), null);
   assert.equal(S.roleFamily('Senior Animator - Unannounced Game'), 'motion');
@@ -120,4 +121,13 @@ test('a studio is never matched to a job board by name alone', () => {
 test('two companies on one job board are read once', () => {
   assert.match(co('Larkmoor Press').note, /Shares a job board with Larkmoor/);
   assert.equal(data.jobs.filter(j => j.title === 'Art Director').length, 1);
+});
+
+test('a company in a highly rated industry outranks the same job elsewhere', () => {
+  const base = { title: 'Graphic Designer', company: 'X', locs: ['Boston, MA'] };
+  const hi = S.extract({ ...base, companyRating: 10, companyIndustry: 'Sneakers and footwear' }, '');
+  const lo = S.extract({ ...base, companyRating: 3, companyIndustry: 'Insurance' }, '');
+  const none = S.extract(base, '');
+  const sc = f => S.score({ f, fromMaster: true }, {}, 0).score;
+  assert.ok(sc(hi) > sc(none) && sc(none) > sc(lo));
 });
