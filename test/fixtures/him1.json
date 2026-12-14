@@ -1,0 +1,30 @@
+{
+ "jobs": [
+  {
+   "title": "Graphic Designer",
+   "companyName": "Maple Row",
+   "employmentType": "Full Time",
+   "minSalary": 52000,
+   "maxSalary": 60000,
+   "currency": "USD",
+   "salaryPeriod": "annual",
+   "locationRestrictions": [
+    "United States"
+   ],
+   "description": "<p>Marketing graphics.</p>",
+   "pubDate": 1797100000,
+   "applicationLink": "https://himalayas.app/a/1",
+   "guid": "h1"
+  },
+  {
+   "title": "Junior Graphic Designer",
+   "companyName": "Maple Row",
+   "employmentType": "Full Time",
+   "locationRestrictions": [],
+   "description": "<p>Entry.</p>",
+   "pubDate": 1797100000,
+   "applicationLink": "https://himalayas.app/a/2",
+   "guid": "h2"
+  }
+ ]
+}

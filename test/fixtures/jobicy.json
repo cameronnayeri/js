@@ -1,0 +1,24 @@
+{
+ "jobs": [
+  {
+   "id": 77,
+   "url": "https://jobicy.com/jobs/77",
+   "jobTitle": "Motion Graphics Designer",
+   "companyName": "Kite &amp; Anchor",
+   "jobIndustry": [
+    "Design"
+   ],
+   "jobType": [
+    "contract"
+   ],
+   "jobGeo": "USA",
+   "jobLevel": "Midweight",
+   "jobDescription": "<p>Motion for a creative agency.</p>",
+   "pubDate": "2026-12-11 08:00:00",
+   "salaryMin": 55,
+   "salaryMax": 65,
+   "salaryCurrency": "USD",
+   "salaryPeriod": "hourly"
+  }
+ ]
+}

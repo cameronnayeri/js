@@ -1,0 +1,52 @@
+{
+ "jobs": [
+  {
+   "id": 1,
+   "url": "https://remotive.com/j/1",
+   "title": "Brand Designer",
+   "company_name": "Halden & Pike",
+   "category": "Design",
+   "job_type": "full_time",
+   "publication_date": "2026-12-12T15:00:00Z",
+   "candidate_required_location": "USA Only",
+   "salary": "",
+   "description": "<p>dup of the board posting</p>"
+  },
+  {
+   "id": 2,
+   "url": "https://remotive.com/j/2",
+   "title": "Visual Designer",
+   "company_name": "Pinecrest Labs",
+   "category": "Design",
+   "job_type": "full_time",
+   "publication_date": "2026-12-12T15:00:00Z",
+   "candidate_required_location": "Europe",
+   "salary": "",
+   "description": "<p>EU only</p>"
+  },
+  {
+   "id": 3,
+   "url": "https://remotive.com/j/3",
+   "title": "Senior Product Designer",
+   "company_name": "Pinecrest Labs",
+   "category": "Design",
+   "job_type": "full_time",
+   "publication_date": "2026-12-12T15:00:00Z",
+   "candidate_required_location": "USA",
+   "salary": "$120k - $160k",
+   "description": "<p>apps</p>"
+  },
+  {
+   "id": 4,
+   "url": "https://remotive.com/j/4",
+   "title": "Graphic Designer",
+   "company_name": "Old Posting Co",
+   "category": "Design",
+   "job_type": "contract",
+   "publication_date": "2026-06-01T00:00:00Z",
+   "candidate_required_location": "USA",
+   "salary": "",
+   "description": "<p>stale</p>"
+  }
+ ]
+}

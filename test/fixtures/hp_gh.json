@@ -1,0 +1,60 @@
+{
+ "jobs": [
+  {
+   "id": 1,
+   "title": "Brand Designer",
+   "location": {
+    "name": "Remote - US"
+   },
+   "absolute_url": "https://boards.greenhouse.io/haldenpike/jobs/1",
+   "updated_at": "2026-12-12T15:00:00Z",
+   "content": "&lt;p&gt;We are a branding studio. You will build identity systems and logos for music and gaming clients, from record labels to video game publishers. Our music work spans tours and festivals. The salary range for this role is $78,000 - $96,000.&lt;/p&gt;",
+   "departments": [
+    {
+     "name": "Design"
+    }
+   ],
+   "offices": []
+  },
+  {
+   "id": 2,
+   "title": "Senior Motion Designer",
+   "location": {
+    "name": "Brooklyn, NY"
+   },
+   "absolute_url": "https://boards.greenhouse.io/haldenpike/jobs/2",
+   "updated_at": "2026-12-12T15:00:00Z",
+   "content": "&lt;p&gt;Animation and motion systems.&lt;/p&gt;",
+   "departments": [
+    {
+     "name": "Design"
+    }
+   ],
+   "offices": []
+  },
+  {
+   "id": 3,
+   "title": "Software Engineer",
+   "location": {
+    "name": "Remote - US"
+   },
+   "absolute_url": "https://boards.greenhouse.io/haldenpike/jobs/3",
+   "updated_at": "2026-12-12T15:00:00Z",
+   "content": "code",
+   "departments": [],
+   "offices": []
+  },
+  {
+   "id": 4,
+   "title": "Studio Manager",
+   "location": {
+    "name": "Brooklyn, NY"
+   },
+   "absolute_url": "https://boards.greenhouse.io/haldenpike/jobs/4",
+   "updated_at": "2026-12-12T15:00:00Z",
+   "content": "ops",
+   "departments": [],
+   "offices": []
+  }
+ ]
+}

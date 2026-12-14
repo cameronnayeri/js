@@ -1,0 +1,11 @@
+{
+  "name": "job-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds design jobs from a company list and broad job feeds, and ranks them.",
+  "scripts": {
+    "collect": "node src/collect.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

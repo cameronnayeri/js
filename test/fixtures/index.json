@@ -1,0 +1,22 @@
+{
+ "https://haldenpike.example": "hp_home.html",
+ "https://haldenpike.example/careers": "hp_careers.html",
+ "https://boards-api.greenhouse.io/v1/boards/haldenpike/jobs?content=true": "hp_gh.json",
+ "https://tidewatertype.example": "tt_home.html",
+ "https://tidewatertype.example/careers": "tt_careers.html",
+ "https://northlightaudio.example": "na_home.html",
+ "https://quarrygames.example": "qg_home.html",
+ "https://api.lever.co/v0/postings/quarrygames?mode=json": "qg_lever.json",
+ "https://oseistudio.example": "os_home.html",
+ "https://api.ashbyhq.com/posting-api/job-board/osei?includeCompensation=true": "os_ashby.json",
+ "https://larkmoor.example": "lm_home.html",
+ "https://boards-api.greenhouse.io/v1/boards/larkmoor": "lm_board.json",
+ "https://boards-api.greenhouse.io/v1/boards/larkmoor/jobs?content=true": "lm_gh.json",
+ "https://vesper.example": "vs_home.html",
+ "https://boards-api.greenhouse.io/v1/boards/vesper": "vs_board.json",
+ "https://remotive.com/api/remote-jobs?category=design": "remotive.json",
+ "https://weworkremotely.com/categories/remote-design-jobs.rss": "wwr.xml",
+ "https://himalayas.app/jobs/api/search?q=graphic%20designer&country=US&sort=recent&page=1": "him1.json",
+ "https://himalayas.app/jobs/api/search?q=graphic%20designer&country=US&sort=recent&page=2": "him2.json",
+ "https://jobicy.com/api/jobs?count=100&geo=usa&tag=designer": "jobicy.json"
+}

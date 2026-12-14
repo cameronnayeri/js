@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Halden & Pike",
+  "url": "https://haldenpike.example",
+  "type": "studio",
+  "loc": "Brooklyn, NY",
+  "tags": []
+ },
+ {
+  "name": "Tidewater Type Co",
+  "url": "https://tidewatertype.example",
+  "type": "studio",
+  "loc": "Boston, MA",
+  "tags": []
+ },
+ {
+  "name": "Northlight Audio",
+  "url": "https://northlightaudio.example",
+  "type": "inhouse",
+  "loc": "Framingham, MA",
+  "tags": [
+   "music"
+  ]
+ },
+ {
+  "name": "Ember Field",
+  "url": "https://emberfield.example",
+  "type": "studio",
+  "loc": "Boston, MA",
+  "tags": []
+ },
+ {
+  "name": "Quarry Games",
+  "url": "https://quarrygames.example",
+  "type": "inhouse",
+  "loc": "Boston, MA",
+  "tags": [
+   "games"
+  ]
+ },
+ {
+  "name": "Selbert Perkins Design",
+  "url": "https://spd.example",
+  "type": "studio",
+  "loc": "Boston, MA",
+  "tags": []
+ },
+ {
+  "name": "Osei Studio",
+  "url": "https://oseistudio.example",
+  "type": "studio",
+  "loc": "Remote",
+  "tags": []
+ },
+ {
+  "name": "Larkmoor",
+  "url": "https://larkmoor.example",
+  "type": "agency",
+  "loc": "Cambridge, MA",
+  "tags": []
+ },
+ {
+  "name": "Vesper Works",
+  "url": "https://vesper.example",
+  "type": "studio",
+  "loc": "Boston, MA",
+  "tags": []
+ }
+]

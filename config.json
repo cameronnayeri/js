@@ -1,0 +1,39 @@
+{
+  "userAgent": "job-finder/1.0 (personal job search)",
+  "excludeCompanies": ["Selbert Perkins"],
+  "maxAgeDays": 60,
+  "concurrency": 6,
+  "feeds": { "remotive": true, "weworkremotely": true, "himalayas": true, "jobicy": true, "remoteok": true, "adzuna": true },
+  "himalayasQueries": ["graphic designer", "brand designer", "motion designer", "visual designer", "art director", "packaging designer", "illustrator", "designer"],
+  "himalayasPages": 2,
+  "jobicyTags": ["designer", "graphic design", "motion"],
+  "adzuna": {
+    "country": "us",
+    "where": "Boston, MA",
+    "distanceKm": 40,
+    "maxDaysOld": 30,
+    "pages": 2,
+    "queries": ["graphic designer", "brand designer", "motion designer", "visual designer", "art director", "packaging designer", "designer"]
+  },
+  "boards": [
+    { "group": "Boston", "name": "LinkedIn, graphic designer, past week", "url": "https://www.linkedin.com/jobs/search/?keywords=graphic%20designer&location=Boston%2C%20Massachusetts&f_TPR=r604800&sortBy=DD" },
+    { "group": "Boston", "name": "LinkedIn, brand designer, past week", "url": "https://www.linkedin.com/jobs/search/?keywords=brand%20designer&location=Boston%2C%20Massachusetts&f_TPR=r604800&sortBy=DD" },
+    { "group": "Boston", "name": "LinkedIn, motion designer, past week", "url": "https://www.linkedin.com/jobs/search/?keywords=motion%20designer&location=Boston%2C%20Massachusetts&f_TPR=r604800&sortBy=DD" },
+    { "group": "Boston", "name": "Indeed, graphic designer, past week", "url": "https://www.indeed.com/jobs?q=graphic+designer&l=Boston%2C+MA&radius=25&fromage=7&sort=date" },
+    { "group": "Boston", "name": "Indeed, brand designer, past week", "url": "https://www.indeed.com/jobs?q=brand+designer&l=Boston%2C+MA&radius=25&fromage=7&sort=date" },
+    { "group": "Boston", "name": "Built In Boston", "url": "https://www.builtinboston.com/jobs" },
+    { "group": "Remote", "name": "LinkedIn, brand designer, remote, past week", "url": "https://www.linkedin.com/jobs/search/?keywords=brand%20designer&location=United%20States&f_WT=2&f_TPR=r604800&sortBy=DD" },
+    { "group": "Remote", "name": "LinkedIn, motion designer, remote, past week", "url": "https://www.linkedin.com/jobs/search/?keywords=motion%20designer&location=United%20States&f_WT=2&f_TPR=r604800&sortBy=DD" },
+    { "group": "Remote", "name": "Indeed, graphic designer, remote, past week", "url": "https://www.indeed.com/jobs?q=graphic+designer&l=Remote&fromage=7&sort=date" },
+    { "group": "Design boards", "name": "Dribbble jobs", "url": "https://dribbble.com/jobs" },
+    { "group": "Design boards", "name": "Behance jobs", "url": "https://www.behance.net/joblist" },
+    { "group": "Design boards", "name": "Coroflot", "url": "https://www.coroflot.com/design-jobs" },
+    { "group": "Design boards", "name": "AIGA design jobs", "url": "https://designjobs.aiga.org/" },
+    { "group": "Design boards", "name": "If You Could", "url": "https://www.ifyoucouldjobs.com/" },
+    { "group": "Design boards", "name": "Working Not Working", "url": "https://workingnotworking.com/" },
+    { "group": "Design boards", "name": "Motionographer jobs", "url": "https://motionographer.com/jobs/" },
+    { "group": "Staffing", "name": "24 Seven", "url": "https://www.24seventalent.com/" },
+    { "group": "Staffing", "name": "Creative Circle", "url": "https://www.creativecircle.com/" },
+    { "group": "Staffing", "name": "Aquent", "url": "https://aquent.com/" }
+  ]
+}

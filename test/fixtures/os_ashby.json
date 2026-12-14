@@ -1,0 +1,36 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "title": "Packaging Designer",
+   "location": "Remote",
+   "isRemote": true,
+   "isListed": true,
+   "workplaceType": "Remote",
+   "employmentType": "Contract",
+   "descriptionPlain": "Packaging for a furniture brand.",
+   "publishedAt": "2026-12-12T15:00:00Z",
+   "jobUrl": "https://jobs.ashbyhq.com/osei/1",
+   "compensation": {
+    "compensationTierSummary": "$70K \u2013 $90K"
+   }
+  },
+  {
+   "title": "Design Intern",
+   "location": "Providence, RI",
+   "isListed": true,
+   "employmentType": "Intern",
+   "descriptionPlain": "Help out.",
+   "publishedAt": "2026-12-12T15:00:00Z",
+   "jobUrl": "https://jobs.ashbyhq.com/osei/2"
+  },
+  {
+   "title": "Hidden Designer",
+   "location": "Remote",
+   "isListed": false,
+   "descriptionPlain": "x",
+   "publishedAt": "2026-12-12T15:00:00Z",
+   "jobUrl": "https://jobs.ashbyhq.com/osei/3"
+  }
+ ]
+}

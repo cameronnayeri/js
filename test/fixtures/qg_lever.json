@@ -1,0 +1,41 @@
+[
+ {
+  "id": "a",
+  "text": "Graphic Designer, Games",
+  "hostedUrl": "https://jobs.lever.co/quarrygames/a",
+  "categories": {
+   "location": "Boston, MA",
+   "commitment": "Full-time",
+   "team": "Brand"
+  },
+  "workplaceType": "hybrid",
+  "createdAt": 1797000000000,
+  "descriptionPlain": "Key art and packaging for our video games.",
+  "salaryRange": {
+   "min": 36,
+   "max": 44,
+   "currency": "USD",
+   "interval": "per-hour-wage"
+  }
+ },
+ {
+  "id": "b",
+  "text": "Game Designer",
+  "hostedUrl": "https://jobs.lever.co/quarrygames/b",
+  "categories": {
+   "location": "Boston, MA"
+  },
+  "createdAt": 1797000000000,
+  "descriptionPlain": "Design levels."
+ },
+ {
+  "id": "c",
+  "text": "UI Artist",
+  "hostedUrl": "https://jobs.lever.co/quarrygames/c",
+  "categories": {
+   "location": "Austin, TX"
+  },
+  "createdAt": 1797000000000,
+  "descriptionPlain": "Menus."
+ }
+]

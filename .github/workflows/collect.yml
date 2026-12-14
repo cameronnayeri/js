@@ -1,0 +1,40 @@
+name: collect jobs
+
+on:
+  schedule:
+    - cron: "17 10 * * *" # every day, about 5:17am Eastern
+  workflow_dispatch:
+    inputs:
+      resolve_all:
+        description: "Look up every company's careers page again"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect
+        run: node src/collect.js ${{ inputs.resolve_all && '--resolve-all' || '' }}
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      - name: Save results
+        run: |
+          git config user.name "job-finder"
+          git config user.email "job-finder@users.noreply.github.com"
+          git add docs/data data
+          git diff --cached --quiet || git commit -m "jobs $(date -u +%F)"
+          git push
