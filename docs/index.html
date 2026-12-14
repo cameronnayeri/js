@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;letter-spac
 .views .ctl{flex:none}
 .run{margin-left:auto;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .run b{font-weight:400;color:var(--ink)}
+.run .runnow{margin-left:12px;color:var(--ink);vertical-align:middle}
 main{display:grid;min-height:0}
 main[data-view=jobs]{grid-template-columns:236px minmax(0,1fr) minmax(340px,430px)}
 main:not([data-view=jobs]){grid-template-columns:1fr}
@@ -169,7 +170,7 @@ td.r,th.r{text-align:right}
   .row .pay,.row .age{display:none}
 }
 @media (max-width:720px){
-  .bar{gap:10px;padding:0 12px} .run{display:none} .views .ctl{padding:0 8px} .mark{font-size:0} .mark i{margin:0}
+  .bar{gap:10px;padding:0 12px} .run{font-size:0;flex:none} .run b{display:none} .run .runnow{font-size:12.5px;margin:0} .views .ctl{padding:0 8px} .mark{font-size:0} .mark i{margin:0}
   main[data-view=jobs]{grid-template-columns:1fr}
   .filters{display:none;border-right:0;border-bottom:1px solid var(--line)} .filters.open{display:flex}
   main[data-view=jobs]:has(.filters.open){grid-template-rows:auto 1fr}
@@ -286,7 +287,11 @@ function renderBar() {
   $('views').innerHTML = v.map(([k, n]) => `<button class="ctl" data-view="${k}" aria-pressed="${ui.view === k}">${n}</button>`).join('');
   const g = Date.parse(D.meta.generated || '');
   const fresh = D.jobs.filter(j => j._new && bucket(j) === 'open').length;
-  $('run').innerHTML = g ? `Checked ${esc(new Date(g).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}, <b class="num">${fresh}</b> new since you last looked` : 'Not run yet';
+  // On GitHub Pages the address tells us the repo, so we can link straight to the page with the Run button.
+  const gh = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/').filter(Boolean)[0];
+  const runUrl = gh && repo ? `https://github.com/${gh[1]}/${repo}/actions/workflows/collect.yml` : '';
+  $('run').innerHTML = (g ? `Checked ${esc(new Date(g).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}, <b class="num">${fresh}</b> new since you last looked` : 'Not run yet')
+    + (runUrl ? ` <a class="ctl runnow" href="${runUrl}" target="_blank" rel="noopener" title="Opens GitHub. Press Run workflow there, then reload this page in about five minutes.">Run a check now</a>` : '');
   $('main').dataset.view = ui.view;
 }
 
