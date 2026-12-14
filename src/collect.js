@@ -33,9 +33,10 @@ async function main() {
       for (const t of c.tags || []) { if (t === 'packaging') inds.push(c.type === 'inhouse' ? 'packaged-food-and-snacks' : 'packaging-design-studios'); else if (TAG_IND[t]) inds.push(TAG_IND[t]); }
       if (!inds.length && TYPE_IND[c.type]) inds.push(TYPE_IND[c.type]);
     }
-    let best = null;
-    for (const k of inds) if (ratings[k] && (!best || ratings[k] > best.n)) best = { n: ratings[k], label: pretty(k) };
-    return best;
+    const rated = inds.filter(k => ratings[k]).sort((a, b) => ratings[b] - ratings[a]);
+    if (!rated.length) return null;
+    const mean = rated.reduce((t, k) => t + ratings[k], 0) / rated.length;
+    return { n: Math.round(mean), label: rated.slice(0, 2).map(pretty).join(' and ').replace(/ and (\w)/, (m, c) => ' and ' + c.toLowerCase()) };
   }
   const now = Date.now(), nowIso = new Date(now).toISOString();
   http.setUserAgent(cfg.userAgent);

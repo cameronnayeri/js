@@ -67,10 +67,11 @@
   }
 
   // ---------- location ----------
-  const CLOSE_TOWNS = ['cambridge', 'somerville', 'brookline', 'newton', 'watertown', 'waltham', 'medford', 'arlington', 'belmont', 'quincy', 'allston', 'brighton', 'charlestown', 'needham', 'lexington', 'woburn', 'burlington', 'malden', 'everett', 'chelsea', 'dedham', 'wellesley', 'winchester', 'braintree', 'natick', 'milton', 'revere', 'melrose', 'stoneham', 'wakefield', 'bedford', 'concord', 'weston', 'lincoln', 'canton', 'norwood', 'lynn', 'saugus', 'reading'];
+  const CLOSE_TOWNS = ['cambridge', 'somerville', 'brookline', 'newton', 'watertown', 'waltham', 'medford', 'arlington', 'belmont', 'quincy', 'allston', 'brighton', 'charlestown', 'needham', 'lexington', 'woburn', 'burlington', 'malden', 'everett', 'chelsea', 'dedham', 'wellesley', 'winchester', 'braintree', 'natick', 'milton', 'revere', 'melrose', 'stoneham', 'wakefield', 'bedford', 'concord', 'weston', 'lincoln', 'canton', 'norwood', 'lynn', 'saugus', 'reading', 'westwood', 'randolph', 'framingham', 'wayland', 'sudbury', 'acton', 'littleton', 'wilmington', 'billerica', 'peabody', 'danvers', 'salem', 'marblehead', 'beverly', 'hingham', 'weymouth', 'walpole', 'sharon', 'winthrop', 'east boston', 'dorchester', 'jamaica plain', 'roxbury', 'seaport'];
   const CLOSE_RE = new RegExp('\\b(' + CLOSE_TOWNS.join('|') + ')\\b', 'i');
   const MA_RE = /\bMA\b|massachusetts|\bMass\b/;
-  const REGION_RE = /\bMA\b|massachusetts|\bRI\b|rhode island|\bNH\b|new hampshire|new england|\bprovidence\b|\bworcester\b|\bpawtucket\b/i;
+  // Rest of New England: state codes must be capitals (so the word "me" is not Maine), names can be any case.
+  const REGION_RE = { test: s => /\b(MA|RI|NH|ME|VT|CT)\b/.test(s) || /massachusetts|rhode island|new hampshire|maine|vermont|connecticut|new england|\bprovidence\b|\bworcester\b|\bpawtucket\b/i.test(s) };
   const REMOTE_RE = /\b(remote|anywhere|distributed|work from home|wfh|telecommute|virtual)\b/i;
   const US_RE = /\b(us|usa|u\.s\.a?\.?|united states|america|americas|north america|worldwide|global|anywhere|international|est|edt|eastern)\b/i;
   const FOREIGN_RE = /\b(uk|u\.k\.|united kingdom|england|scotland|ireland|europe|european|emea|eu|germany|france|spain|portugal|netherlands|belgium|italy|poland|romania|ukraine|sweden|norway|denmark|finland|switzerland|austria|czech|hungary|greece|turkey|israel|india|pakistan|apac|asia|china|japan|korea|singapore|philippines|indonesia|vietnam|thailand|australia|new zealand|latam|latin america|south america|brazil|mexico|argentina|colombia|chile|canada|africa|nigeria|kenya|south africa|egypt|uae|dubai)\b/i;
