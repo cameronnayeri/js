@@ -12,7 +12,7 @@
   const FAMILIES = [
     { k: 'production', label: 'Production', w: 32, strong: true, t: /\bproduction (graphic )?(designer|artist)\b|\bprepress\b|\bretouch(er|ing)\b|\bmechanical artist\b/ },
     { k: 'brand', label: 'Brand and identity', w: 50, strong: true, t: /^(?=.*\b(brand|branding|identity)\b)(?=.*\b(design|designer|designers)\b)/ },
-    { k: 'motion', label: 'Motion', w: 48, strong: true, t: /\bmotion\b.*\b(design|designer|graphics?|artist)\b|\b(design|designer)\b.*\bmotion\b|\banimat(or|ors|ion)\b/ },
+    { k: 'motion', label: 'Motion', w: 48, strong: true, t: /\bmotion\b.*\b(design|designer|graphics?|artist)\b|\b(design|designer)\b.*\bmotion\b|\banimators?\b|\b(2d|3d|motion|character|cel)\s+animation\b|\banimation (designer|artist|director|lead)\b/ },
     { k: 'packaging', label: 'Packaging', w: 48, strong: true, t: /\bpackag(e|ing)\b.*\bdesign|\bdesign.*\bpackag(e|ing)\b/ },
     { k: 'cmf', label: 'Color and materials', w: 44, strong: true, t: /\bcmf\b|\bcolou?r\b.*\bdesign|\bdesign.*\bcolou?r\b/ },
     { k: 'product', label: 'Product and UI', w: 28, strong: false, t: /\b(ux|ui|user experience|user interface|interaction|product)\b.*\bdesign|\bdesign(er)?\b.*\b(ux|ui)\b/ },
@@ -59,9 +59,9 @@
     if (/\b(intern|interns|internship|co-?op|apprentice|apprenticeship|fellow|fellowship|trainee)\b/.test(t)) return 'intern';
     const assoc = /\bassociate\b/.test(t);
     if (/\b(vp|vice president|head of|chief|principal|executive|group)\b/.test(t)) return 'director';
-    if (/\b(creative|design) director\b/.test(t)) return assoc ? 'senior' : 'director';
+    if (/\bdirector\b/.test(t) && !/\bart director\b/.test(t)) return assoc ? 'senior' : 'director';
     if (/\b(senior|sr|lead|staff|manager|supervisor|iii|iv)\b/.test(t)) return 'senior';
-    if (assoc && /\bdirector\b/.test(t)) return 'mid';
+    if (assoc && /\bart director\b/.test(t)) return 'mid';
     if (/\b(junior|jr|entry[- ]level|assistant|associate|i)\b/.test(t)) return 'junior';
     return 'mid';
   }

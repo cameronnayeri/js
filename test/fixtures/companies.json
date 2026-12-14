@@ -55,15 +55,29 @@
  {
   "name": "Larkmoor",
   "url": "https://larkmoor.example",
-  "type": "agency",
+  "type": "inhouse",
   "loc": "Cambridge, MA",
   "tags": []
  },
  {
   "name": "Vesper Works",
   "url": "https://vesper.example",
-  "type": "studio",
+  "type": "inhouse",
   "loc": "Boston, MA",
+  "tags": []
+ },
+ {
+  "name": "Halcyon",
+  "url": "https://halcyon.example",
+  "type": "motion",
+  "loc": "Los Angeles, CA",
+  "tags": []
+ },
+ {
+  "name": "Larkmoor Press",
+  "url": "https://larkmoorpress.example",
+  "type": "inhouse",
+  "loc": "Cambridge, MA",
   "tags": []
  }
 ]

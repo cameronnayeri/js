@@ -7,7 +7,7 @@ const path = require('path');
 const http = require('./http');
 const S = require('../docs/lib/score.js');
 const { ats, feeds, scanCareersPage, CREDIT } = require('./sources');
-const { resolveCompany } = require('./resolve');
+const { resolveCompany, VERSION: RESOLVER_VERSION } = require('./resolve');
 const { norm, jobId, snippet, mapPool } = require('./util');
 
 const ROOT = path.join(__dirname, '..');
@@ -31,20 +31,33 @@ async function main() {
   // ---------- 1. the company list ----------
   const list = companies.filter(c => c && c.name && c.url && !isExcluded(c.name));
   if (!flag('feeds-only')) {
-    await mapPool(list, cfg.concurrency || 6, async c => {
+    // a. find where each company posts
+    const found = await mapPool(list, cfg.concurrency || 6, async c => {
       const key = norm(c.name);
-      const row = { name: c.name, url: c.url, type: c.type || '', loc: c.loc || '', tags: c.tags || [], status: '', feed: '', careersUrl: c.careers || '', total: 0, design: 0, note: '' };
-      companyRows.push(row);
-      let res = state.resolved[key];
+      let res = state.resolved[key], html = null;
       const age = res ? now - Date.parse(res.at) : Infinity;
-      const stale = !res || flag('resolve-all') || age > (res.error ? 3 : res.feed ? 30 : 10) * DAY;
-      let html = null;
+      const stale = !res || res.v !== RESOLVER_VERSION || flag('resolve-all') || age > (res.error ? 3 : res.feed ? 30 : 10) * DAY;
       if (stale) { res = await resolveCompany(c); html = res._html || null; state.resolved[key] = res; }
-      row.careersUrl = res.careersUrl || row.careersUrl;
+      return { c, key, res, html };
+    });
+    // b. a parent and its label often share one job board (Hasbro and Wizards of the Coast): read it once
+    const claimed = new Map();
+    for (const f of found) {
+      if (!f.res.feed) continue;
+      const k = f.res.feed.type + ':' + String(f.res.feed.token).toLowerCase();
+      if (claimed.has(k)) f.sharedWith = claimed.get(k); else claimed.set(k, f.c.name);
+    }
+    // c. read the jobs
+    await mapPool(found, cfg.concurrency || 6, async ({ c, key, res, html, sharedWith }) => {
+      const row = { name: c.name, url: c.url, type: c.type || '', loc: c.loc || '', tags: c.tags || [], status: '', feed: '', careersUrl: res.careersUrl || c.careers || '', total: 0, design: 0, note: '' };
+      companyRows.push(row);
       try {
         let jobs = [];
-        if (res.feed) {
+        if (res.feed && sharedWith) {
+          row.feed = res.feed.type; row.status = 'feed'; row.note = 'Shares a job board with ' + sharedWith + '. Its jobs are listed there.';
+        } else if (res.feed) {
           row.feed = res.feed.type; row.status = 'feed';
+          if (res.guessed) row.note = 'Job board matched by name. Confirm it is the right company.';
           try { jobs = await ats[res.feed.type](c, res.feed.token, res.feed.eu); }
           catch (e) { if (/HTTP 404/.test(e.message)) state.resolved[key].at = new Date(0).toISOString(); throw e; } // board moved: look again next run
         } else if (res.linkOnly) {

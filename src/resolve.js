@@ -52,8 +52,10 @@ function careerLinks(html, baseUrl) {
   return out.sort((a, b) => (/career|job/i.test(b) ? 1 : 0) - (/career|job/i.test(a) ? 1 : 0)).slice(0, 3);
 }
 
+const VERSION = 2; // raise this to make every company get looked up again
+
 async function resolveCompany(c) {
-  const res = { at: new Date().toISOString(), feed: null, linkOnly: null, careersUrl: c.careers || null, error: null };
+  const res = { v: VERSION, at: new Date().toISOString(), feed: null, linkOnly: null, careersUrl: c.careers || null, error: null };
   if (c.ats) { res.feed = c.ats; return res; }
   const pages = [];
   const tryPage = async url => {
@@ -63,8 +65,6 @@ async function resolveCompany(c) {
   let home = null;
   if (c.careers) await tryPage(c.careers);
   if (!pages.length || !detectFeed(pages[0].html, pages[0].url)) home = await tryPage(c.url);
-  if (!pages.length) { res.error = 'Site did not respond'; return res; }
-
   let hit = pages.map(p => detectFeed(p.html, p.url)).find(Boolean);
   if (!hit && home) {
     let links = careerLinks(home.html, home.url);
@@ -86,17 +86,20 @@ async function resolveCompany(c) {
   if (!res.careersUrl && c.careers && pages[0]) res.careersUrl = pages[0].url;
   if (!hit) hit = pages.map(p => detectFeed(p.html, p.url)).find(Boolean);
 
-  if (!hit) {
-    // Greenhouse boards report their own name, so a guess from the web address can be checked safely.
+  if (!hit && c.type === 'inhouse') {
+    // Many product companies keep a Greenhouse board named after their web address, and their own sites often block
+    // automated visits. The board reports its own name, so the guess is checked. Studios are skipped: their names are
+    // common words (a studio called Elastic is not the software company Elastic).
     const label = domainLabel(c.url);
-    if (label && label.length > 2) {
+    if (label && label.length > 3) {
       try {
         const r = await http.get(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(label)}`, { as: 'json', retries: 0 });
         const a = norm(r.body && r.body.name), b = norm(c.name);
-        if (a && b && (a === b || a.includes(b) || b.includes(a))) hit = { type: 'greenhouse', token: label, eu: false };
+        if (a && b && (a === b || a.includes(b) || b.includes(a))) { hit = { type: 'greenhouse', token: label, eu: false }; res.guessed = true; }
       } catch (e) {}
     }
   }
+  if (!hit && !pages.length) { res.error = 'Site did not respond'; return res; }
   if (hit) { res.feed = hit; return res; }
   res.linkOnly = pages.map(p => detectLinkOnly(p.html, p.url)).find(Boolean) || null;
   // keep the careers page html for the scan that follows (not saved to disk)
@@ -105,4 +108,4 @@ async function resolveCompany(c) {
   return res;
 }
 
-module.exports = { resolveCompany, detectFeed, detectLinkOnly, careerLinks };
+module.exports = { VERSION, resolveCompany, detectFeed, detectLinkOnly, careerLinks };

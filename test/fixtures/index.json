@@ -18,5 +18,8 @@
  "https://weworkremotely.com/categories/remote-design-jobs.rss": "wwr.xml",
  "https://himalayas.app/jobs/api/search?q=graphic%20designer&country=US&sort=recent&page=1": "him1.json",
  "https://himalayas.app/jobs/api/search?q=graphic%20designer&country=US&sort=recent&page=2": "him2.json",
- "https://jobicy.com/api/jobs?count=100&geo=usa&tag=designer": "jobicy.json"
+ "https://jobicy.com/api/jobs?count=100&geo=usa&tag=designer": "jobicy.json",
+ "https://halcyon.example": "hc_home.html",
+ "https://boards-api.greenhouse.io/v1/boards/halcyon": "hc_board.json",
+ "https://larkmoorpress.example": "lp_home.html"
 }

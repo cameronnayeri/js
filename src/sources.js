@@ -56,7 +56,7 @@ const ats = {
       const comp = j.compensation || {};
       return {
         title: j.title, company: c.name, url: j.jobUrl || j.applyUrl, src: 'ashby',
-        locs: uniq([j.location, ...arr(j.secondaryLocations).map(l => l.location)]), remote: j.isRemote === true ? true : null,
+        locs: uniq([j.location, ...arr(j.secondaryLocations).map(l => l.location)]), remote: /remote/i.test(j.workplaceType || '') || (j.isRemote === true && !j.workplaceType) ? true : null,
         workplace: workplace(j.workplaceType), employment: employment(j.employmentType), posted: iso(j.publishedAt),
         salaryText: comp.scrapeableCompensationSalarySummary || comp.compensationTierSummary || '',
         text: j.descriptionPlain || htmlToText(j.descriptionHtml), tags: uniq([j.department, j.team])
@@ -95,15 +95,17 @@ const ats = {
 
 // ---------------- careers page scan (studios with no job system) ----------------
 // Looks for link and heading text that reads like a design job title. Results are a lead to verify, not a feed.
+// A job title names a person's role. Service lists and section headings ("Motion Graphics & Film") do not.
+const PERSON = /\b(designers?|directors?|artists?|animators?|illustrators?|technologists?|producers?|strategists?|interns?|internship|leads?|editors?|managers?|videographers?|fellows?|apprentices?|retouchers?|iconographers?|generalists?|coordinators?)\b/i;
 const NAV_JUNK = /^(design|designers?|our (work|team|designers)|about|contact|services|careers|jobs|work|home|menu|team|people|studio|news|blog|capabilities|what we do|graphic design|brand design|motion design|web design|packaging design|digital design|experience design|product design)$/i;
 function scanCareersPage(c, pageUrl, html) {
   const found = new Map();
   const consider = (raw, href) => {
     let t = decodeEntities(String(raw || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-    t = t.replace(/\s*(apply( now)?|learn more|view (job|role|position)|read more)\s*$/i, '').replace(/^\s*(we'?re hiring( an?)?:?|now hiring:?|open (role|position):?|hiring:?)\s*/i, '').trim();
+    t = t.replace(/^\d{1,2}[.)]?\s+/, '').replace(/\s*(apply( now)?|learn more|view( (job|role|position))?|read more)\s*$/i, '').replace(/^\s*(we'?re hiring( an?)?:?|now hiring:?|open (role|position):?|hiring:?)\s*/i, '').trim();
     if (t.length < 6 || t.length > 80 || NAV_JUNK.test(t)) return;
     if (t.split(' ').length > 9 || /[.!?]$/.test(t)) return; // a sentence, not a title
-    if (!S.roleFamily(t)) return;
+    if (!PERSON.test(t) || !S.roleFamily(t)) return;
     const key = t.toLowerCase();
     let url = pageUrl;
     if (href && !/^(#|mailto:|tel:|javascript:)/i.test(href)) { try { url = new URL(decodeEntities(href), pageUrl).href; } catch (e) {} }
@@ -115,10 +117,15 @@ function scanCareersPage(c, pageUrl, html) {
   while ((m = aRe.exec(body))) consider(m[2], m[1]);
   const hRe = /<(h[1-6]|li|strong|b|dt|summary|button)\b[^>]*>([\s\S]{0,200}?)<\/\1>/gi;
   while ((m = hRe.exec(body))) consider(m[2], null);
-  return [...found.values()].slice(0, 25).map(j => ({
-    title: j.title, company: c.name, url: j.url, src: 'pagescan', locs: uniq([c.loc]), remote: null, posted: null,
-    text: '', tags: [], assumedLoc: true
-  }));
+  return [...found.values()].slice(0, 25).map(j => {
+    // Some pages put the place in the same line as the title ("Designer Remote, US only"). Use it when it says something useful.
+    const said = S.locationTier([j.title], null);
+    const useful = said.tier === 'remote' || said.tier === 'boston' || said.tier === 'region';
+    return {
+      title: j.title, company: c.name, url: j.url, src: 'pagescan', locs: uniq([useful ? j.title : c.loc]), remote: said.tier === 'remote' ? true : null, posted: null,
+      text: '', tags: [], assumedLoc: !useful
+    };
+  });
 }
 
 // ---------------- broad search feeds ----------------
